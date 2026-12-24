@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loi Nguyen - Staff/Lead Software Engineer</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+        header {
+            background: #fff;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 1.2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header h1 { font-size: 1.3rem; font-weight: 600; }
+        header p { color: #666; font-size: 0.9rem; }
+        .actions { display: flex; gap: 0.8rem; align-items: center; }
+        .actions a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: background 0.15s;
+        }
+        .btn-download { background: #2563eb; color: #fff; }
+        .btn-download:hover { background: #1d4ed8; }
+        .btn-linkedin { background: #f0f0f0; color: #333; }
+        .btn-linkedin:hover { background: #e0e0e0; }
+        .viewer {
+            max-width: 900px;
+            margin: 2rem auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .viewer embed {
+            width: 100%;
+            height: 85vh;
+            display: block;
+        }
+        .mobile-fallback {
+            display: none;
+            text-align: center;
+            padding: 3rem 1.5rem;
+        }
+        .mobile-fallback p { margin-bottom: 1rem; color: #666; }
+        @media (max-width: 768px) {
+            header { flex-direction: column; gap: 0.8rem; text-align: center; }
+            .viewer embed { display: none; }
+            .mobile-fallback { display: block; }
+            .viewer { margin: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <h1>Loi Nguyen</h1>
+            <p>Staff/Lead Software Engineer &middot; Singapore</p>
+        </div>
+        <div class="actions">
+            <a href="https://linkedin.com/in/loi-nguyen-thang" class="btn-linkedin" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="resume.pdf" download class="btn-download">Download PDF</a>
+        </div>
+    </header>
+    <div class="viewer">
+        <embed src="resume.pdf" type="application/pdf">
+        <div class="mobile-fallback">
+            <p>PDF preview isn't available on this device.</p>
+            <a href="resume.pdf" download class="btn-download">Download Resume</a>
+        </div>
+    </div>
+</body>
+</html>

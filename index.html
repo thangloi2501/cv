@@ -50,17 +50,26 @@
             height: 90vh;
             display: block;
         }
-        .mobile-fallback {
+        #pdf-canvas-container {
             display: none;
-            text-align: center;
-            padding: 3rem 1.5rem;
+            padding: 0.5rem;
         }
-        .mobile-fallback p { margin-bottom: 1rem; color: #666; }
+        #pdf-canvas-container canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            margin-bottom: 0.5rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        #pdf-canvas-container canvas:last-child {
+            margin-bottom: 0;
+            border-bottom: none;
+        }
         @media (max-width: 768px) {
             header { flex-direction: column; gap: 0.8rem; text-align: center; }
             .viewer embed { display: none; }
-            .mobile-fallback { display: block; }
-            .viewer { margin: 1rem; }
+            #pdf-canvas-container { display: block; }
+            .viewer { margin: 0.5rem; }
         }
     </style>
 </head>
@@ -77,10 +86,26 @@
     </header>
     <div class="viewer">
         <embed src="resume.pdf" type="application/pdf">
-        <div class="mobile-fallback">
-            <p>PDF preview isn't available on this device.</p>
-            <a href="resume.pdf" download class="btn-download">Download Resume</a>
-        </div>
+        <div id="pdf-canvas-container"></div>
     </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.9.155/pdf.min.mjs" type="module"></script>
+    <script type="module">
+        const container = document.getElementById('pdf-canvas-container');
+        if (getComputedStyle(container).display !== 'none') {
+            const pdfjsLib = await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.9.155/pdf.min.mjs');
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.9.155/pdf.worker.min.mjs';
+            const pdf = await pdfjsLib.getDocument('resume.pdf').promise;
+            for (let i = 1; i <= pdf.numPages; i++) {
+                const page = await pdf.getPage(i);
+                const scale = (window.innerWidth - 20) / page.getViewport({ scale: 1 }).width * 2;
+                const viewport = page.getViewport({ scale });
+                const canvas = document.createElement('canvas');
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+                container.appendChild(canvas);
+                await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+            }
+        }
+    </script>
 </body>
 </html>

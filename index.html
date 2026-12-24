@@ -44,14 +44,6 @@
             border-radius: 8px;
             box-shadow: 0 1px 3px rgba(0,0,0,0.1);
             overflow: hidden;
-        }
-        .viewer embed {
-            width: 100%;
-            height: 90vh;
-            display: block;
-        }
-        #pdf-canvas-container {
-            display: none;
             padding: 0.5rem;
         }
         #pdf-canvas-container canvas {
@@ -67,8 +59,6 @@
         }
         @media (max-width: 768px) {
             header { flex-direction: column; gap: 0.8rem; text-align: center; }
-            .viewer embed { display: none; }
-            #pdf-canvas-container { display: block; }
             .viewer { margin: 0.5rem; }
         }
     </style>
@@ -85,26 +75,23 @@
         </div>
     </header>
     <div class="viewer">
-        <embed src="resume.pdf" type="application/pdf">
         <div id="pdf-canvas-container"></div>
     </div>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.9.155/pdf.min.mjs" type="module"></script>
     <script type="module">
+        const pdfjsLib = await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.9.155/pdf.min.mjs');
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.9.155/pdf.worker.min.mjs';
         const container = document.getElementById('pdf-canvas-container');
-        if (getComputedStyle(container).display !== 'none') {
-            const pdfjsLib = await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.9.155/pdf.min.mjs');
-            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.9.155/pdf.worker.min.mjs';
-            const pdf = await pdfjsLib.getDocument('resume.pdf').promise;
-            for (let i = 1; i <= pdf.numPages; i++) {
-                const page = await pdf.getPage(i);
-                const scale = (window.innerWidth - 20) / page.getViewport({ scale: 1 }).width * 2;
-                const viewport = page.getViewport({ scale });
-                const canvas = document.createElement('canvas');
-                canvas.width = viewport.width;
-                canvas.height = viewport.height;
-                container.appendChild(canvas);
-                await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-            }
+        const pdf = await pdfjsLib.getDocument('resume.pdf').promise;
+        const containerWidth = container.clientWidth;
+        for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const scale = containerWidth / page.getViewport({ scale: 1 }).width * 2;
+            const viewport = page.getViewport({ scale });
+            const canvas = document.createElement('canvas');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            container.appendChild(canvas);
+            await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
         }
     </script>
 </body>
